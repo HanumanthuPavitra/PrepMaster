@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile, onboarding status, and AI resume analytics",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "gradYear": { "type": "string" },
+        "dreamCompany": { "type": "string" },
+        "atsScore": { "type": "integer" },
+        "readinessPercentage": { "type": "integer" },
+        "extractedSkills": { "type": "array" },
+        "missingSkills": { "type": "array" },
+        "resumeFeedback": { "type": "string" },
+        "isOnboarded": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "email", "gradYear", "dreamCompany", "atsScore", "readinessPercentage", "extractedSkills", "missingSkills", "resumeFeedback", "isOnboarded", "createdAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "A target firm mapping hiring expectations and interview strategies",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "tier": { "type": "string", "enum": ["Product", "Service", "Startup"] },
+        "cardA": { "type": "object" },
+        "cardB": { "type": "object" }
+      },
+      "required": ["name", "tier", "cardA", "cardB"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Individual student profile and parsed resume analytics"
+    },
+    "/companies/{companyId}": {
+      "schema": "Company",
+      "description": "Company data including required skills and interview strategy rounds/questions"
+    }
+  }
+}

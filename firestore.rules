@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+        'name', 'email', 'gradYear', 'dreamCompany', 'atsScore', 
+        'readinessPercentage', 'extractedSkills', 'missingSkills', 
+        'resumeFeedback', 'isOnboarded', 'createdAt'
+      ])
+      && data.keys().size() <= 12
+      && data.name is string && data.name.size() > 0 && data.name.size() <= 256
+      && data.email is string && data.email.size() > 0 && data.email.size() <= 256
+      && data.gradYear is string && data.gradYear.size() > 0 && data.gradYear.size() <= 10
+      && data.dreamCompany is string && data.dreamCompany.size() > 0 && data.dreamCompany.size() <= 128
+      && data.atsScore is int && data.atsScore >= 0 && data.atsScore <= 100
+      && data.readinessPercentage is int && data.readinessPercentage >= 0 && data.readinessPercentage <= 100
+      && data.extractedSkills is list && data.extractedSkills.size() <= 100
+      && data.missingSkills is list && data.missingSkills.size() <= 100
+      && data.resumeFeedback is string && data.resumeFeedback.size() <= 5000
+      && data.isOnboarded is bool
+      && data.createdAt is string;
+    }
+
+    // Rules for collections
+    match /users/{userId} {
+      allow get: if isSignedIn() && isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isSignedIn() && isOwner(userId) && isValidUser(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /companies/{companyId} {
+      allow read: if isSignedIn();
+      allow write: if false; // Companies are read-only for students
+    }
+  }
+}
